@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namalogy · Naming system</title>
+<style>
+:root {
+  --bg: #f6f4ee; --surface: #ffffff; --surface-2: #faf8f3; --text: #1c1a15; --muted: #6a655a; --border: #e3ded2;
+  --accent: #b24f16; --accent-ink: #ffffff; --accent-soft: #fbeee3; --accent-strong: #8f3d0e;
+  --info: #2c3e94; --info-soft: #e9ecfa; --ok: #1d7448; --ok-soft: #e4f3ea; --warn: #8a5a00; --warn-soft: #fdf2d6;
+  --danger: #a32222; --danger-soft: #fbe6e6;
+  --shadow: 0 1px 2px rgba(28,26,21,.05), 0 6px 20px rgba(28,26,21,.06);
+  --radius: 14px; --radius-sm: 9px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Kannada", "Tunga", sans-serif;
+  --font-word: "Noto Serif Kannada", "Noto Sans Kannada", "Tunga", "Kedage", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131210; --surface: #1c1a17; --surface-2: #22201c; --text: #f2efe8; --muted: #a59f92; --border: #34312b;
+    --accent: #f08c48; --accent-ink: #1b0f06; --accent-soft: #38230f; --accent-strong: #ffb07a;
+    --info: #9fb0ff; --info-soft: #1f2545; --ok: #6cc797; --ok-soft: #153021; --warn: #f1c35d; --warn-soft: #382c0c;
+    --danger: #ff8f8f; --danger-soft: #3a1717;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--font); }
+a { color: var(--accent); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+header.top { padding: 28px 0 8px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.mark { width: 46px; height: 46px; border-radius: 13px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+  font: 700 26px/1 var(--font-word); box-shadow: var(--shadow); flex: none; }
+.brand h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
+
+.tabs { display: flex; gap: 4px; margin: 22px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  width: fit-content; max-width: 100%; overflow-x: auto; }
+.tab { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 14.5px/1 var(--font); padding: 11px 16px; border-radius: 9px;
+  cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+main { padding: 20px 0 64px; }
+.panel { display: none; }
+.panel.on { display: block; }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+.box + .box { margin-top: 16px; }
+.box h2 { font-size: 17px; margin: 0 0 4px; }
+.box .lead { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
+.step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong);
+  font: 700 13px/1 var(--font); margin-right: 8px; }
+
+.field { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.hint { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }
+input[type=text], input[type=date], input[type=time], input[type=number], select {
+  width: 100%; font: 16px/1.3 var(--font); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 13px; }
+input::placeholder { color: var(--muted); opacity: .8; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); background: var(--surface); }
+.row { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .row.c3 { grid-template-columns: 1fr 1fr 1fr; } .row.c2 { grid-template-columns: 1.2fr 1fr; } }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: 14px/1 var(--font);
+  padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent-strong); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+.chip.letter { font: 600 20px/1 var(--font-word); padding: 10px 16px; min-width: 52px; text-align: center; }
+.chip.letter small { display: block; font: 500 11px/1.2 var(--font); color: var(--muted); margin-top: 4px; }
+.seg { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; gap: 2px; }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 14px/1 var(--font); padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+.mode-row { margin: 0 0 14px; }
+body.letter-only #l-meaning-box { display: none; }
+.seg button[aria-checked="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.opts { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-top: 18px; align-items: flex-start; }
+.maxlen-box input { width: 7.5em; }
+.suggest-row { margin-top: 8px; line-height: 2.1; }
+button.suggest { font: 600 14px/1 var(--font); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--accent);
+  background: transparent; color: var(--accent); cursor: pointer; }
+button.suggest:hover { background: var(--accent); color: var(--surface); }
+.maxlen-box .hint { margin: 6px 0 0; max-width: 18em; }
+.opts > div > .field { margin-bottom: 8px; }
+.actions { margin-top: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.btn { appearance: none; border: 0; background: var(--accent); color: var(--accent-ink); font: 700 15.5px/1 var(--font); padding: 14px 22px;
+  border-radius: 11px; cursor: pointer; }
+.btn:hover { background: var(--accent-strong); }
+@media (prefers-color-scheme: dark) { .btn:hover { color: #1b0f06; } }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.btn.ghost { background: transparent; color: var(--accent-strong); border: 1px solid var(--border); }
+.btn.ghost:hover { background: var(--accent-soft); }
+
+.note { border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14.5px; margin-top: 14px; }
+.note.info { background: var(--info-soft); color: var(--info); }
+.note.warn { background: var(--warn-soft); color: var(--warn); }
+.note.err { background: var(--danger-soft); color: var(--danger); }
+.note b { font-weight: 700; }
+
+.birth { margin-top: 18px; padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.birth dl { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 20px; margin: 0 0 14px; }
+@media (min-width: 720px) { .birth dl { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+.birth dt { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; }
+.birth dd { margin: 2px 0 0; font-weight: 650; font-size: 16px; }
+
+.results { margin-top: 22px; }
+.read { color: var(--muted); font-size: 14.5px; margin: 0 0 6px; }
+.lang-bar { margin: 18px 0 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.lang-bar .field { margin: 0; font-size: 15px; }
+.lang-bar select { width: auto; min-width: 16em; max-width: 100%; }
+.lang-bar .hint { margin: 0; flex-basis: 100%; }
+.en { color: var(--muted); font-weight: 500; font-size: .8em; }
+body.world .indian-only { display: none !important; }
+#w-letters .chip { min-width: 46px; text-align: center; font-size: 17px; }
+#w-letters .chip small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+.meaning-box { margin-top: 16px; }
+.mh { font-size: 16px; margin: 20px 0 8px; }
+.means { margin: 0; padding-left: 20px; } .means li { margin: 6px 0; }
+.table-wrap { overflow-x: auto; }
+table.stars { border-collapse: collapse; width: 100%; font-size: 15px; }
+table.stars th, table.stars td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+table.stars th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.filter-box { display: flex; align-items: flex-start; gap: 10px; max-width: 22em; }
+.filter-box input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.filter-box label { font-weight: 600; font-size: 14px; }
+.filter-box .hint { margin: 4px 0 0; }
+.sortbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+.sortbar label { font-weight: 600; font-size: 14px; }
+.sortbar select { width: auto; max-width: 100%; min-width: 14em; padding: 9px 12px; font-size: 15px; }
+.read code { background: var(--surface); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; font: 13.5px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--text); }
+.sys { margin-top: 26px; }
+.sys-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sys-head h3 { margin: 0; font-size: 18px; }
+.sys-head span { color: var(--muted); font-size: 14px; }
+.sys-head .count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 12px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; min-width: 0; }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.word { font: 600 30px/1.25 var(--font-word); letter-spacing: 0; overflow-wrap: anywhere; }
+.forms { color: var(--muted); font-size: 14.5px; margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; }
+.forms .rom { font-style: italic; }
+.forms .eng { color: var(--text); font-weight: 650; font-size: 16px; }
+.meaning { margin: 10px 0 0; font-size: 15.5px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.badge { font: 600 12px/1 var(--font); padding: 6px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.badge.tier { background: var(--info-soft); color: var(--info); border-color: transparent; }
+    .list-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 18px 0 10px; }
+    .list-head:first-child { margin-top: 4px; }
+    .list-head h4 { margin: 0; font-size: 15px; font-weight: 650; }
+    .list-head span { color: var(--muted, #9a9a9a); font-size: 13px; }
+.badge.num { font-variant-numeric: tabular-nums; }
+.icon-btn { appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 8px; padding: 7px 9px; cursor: pointer;
+  font: 600 12px/1 var(--font); flex: none; }
+.icon-btn:hover { color: var(--accent-strong); border-color: var(--accent); }
+details { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+summary { cursor: pointer; font: 600 13.5px/1.2 var(--font); color: var(--accent-strong); list-style: none; display: flex; align-items: center; gap: 6px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸"; font-size: 11px; transition: transform .15s; }
+details[open] summary::before { transform: rotate(90deg); }
+.origin, .also { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.origin b { color: var(--text); font-weight: 650; }
+.parts { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.parts li { display: flex; gap: 8px; padding: 4px 0; }
+.parts .p { font-weight: 650; min-width: 0; }
+.parts .m { color: var(--muted); }
+.steps { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
+.steps li { margin: 3px 0; overflow-wrap: anywhere; }
+.card .small { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 16px; }
+.stats .stat .v { font-size: 20px; } .stats .stat small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+@media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
+.rootcard { cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
+.rootcard:hover, .rootcard:focus-visible { border-color: var(--accent); }
+.wordrow { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; gap: 6px 14px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+.wordrow:first-child { border-top: 0; } .wordrow .w { font: 600 18px/1.3 var(--font-word); } .wordrow .w small { display: block; font: 400 12.5px var(--font); color: var(--muted); }
+.wordrow .tags { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
+.back { background: none; border: 0; color: var(--accent); font: 600 14px var(--font); cursor: pointer; padding: 0; margin-bottom: 10px; }
+.empty { border: 1px dashed var(--border); border-radius: var(--radius); padding: 18px; color: var(--muted); font-size: 14.5px; background: var(--surface); }
+.skel { height: 150px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%;
+  animation: sh 1.1s linear infinite; border: 1px solid var(--border); }
+@keyframes sh { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } summary::before { transition: none; } }
+
+.numout { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+.stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+.stat .k { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; }
+.stat .v { font: 700 28px/1.2 var(--font); font-variant-numeric: tabular-nums; }
+footer { color: var(--muted); font-size: 13.5px; padding: 0 0 40px; }
+footer p { margin: 6px 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 520px) { .box { padding: 16px; } .word { font-size: 27px; } .tab { padding: 10px 12px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">ನ</div>
+      <div>
+        <h1>Namalogy · Naming system</h1>
+        <p>Give a meaning. Get names formed by the rules of Sanskrit, Prakrit and Kannada.</p>
+      </div>
+    </div>
+    <div class="lang-bar">
+      <label class="field" for="g-script">Language</label>
+      <select id="g-script" class="script-select"></select>
+      <p class="hint">Choose this first. Names, letters, birth stars and root words are shown in this language, with English beside them.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-meaning" aria-controls="panel-meaning" aria-selected="true">Name from meaning</button>
+      <button class="tab" role="tab" id="tab-birth" aria-controls="panel-birth" aria-selected="false" tabindex="-1">Name from birth letter</button>
+      <button class="tab" role="tab" id="tab-number" aria-controls="panel-number" aria-selected="false" tabindex="-1">Name meaning</button>
+      <button class="tab" role="tab" id="tab-roots" aria-controls="panel-roots" aria-selected="false" tabindex="-1">Root words</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ───────────── Name from meaning ───────────── -->
+    <section class="panel on" id="panel-meaning" role="tabpanel" aria-labelledby="tab-meaning">
+      <form class="box" id="form-meaning" novalidate>
+        <h2>What should the name mean?</h2>
+        <p class="lead">Write the meaning in plain words. The system reads it, picks the root words and joins them by rule.</p>
+        <label class="field" for="m-meaning">Meaning</label>
+        <input type="text" id="m-meaning" maxlength="200" placeholder="for example: giver of joy" autocomplete="off" spellcheck="true" lang="en" autocapitalize="off" required>
+        <div class="examples" id="m-examples" aria-label="Examples"></div>
+        <div class="opts">
+          <div><span class="field" id="m-gender-l">Name for</span><div class="seg" role="radiogroup" aria-labelledby="m-gender-l" data-name="gender">
+            <button type="button" role="radio" aria-checked="true" data-v="any">Anyone</button>
+            <button type="button" role="radio" aria-checked="false" data-v="m">Boy</button>
+            <button type="button" role="radio" aria-checked="false" data-v="f">Girl</button></div></div>
+          <div class="indian-only"><span class="field" id="m-sys-l">Naming systems</span><div class="examples" style="margin:0" role="group" aria-labelledby="m-sys-l" data-name="systems"></div></div>
+          <div class="maxlen-box indian-only"><label class="field" for="m-maxlen">Longest name (letters)</label>
+            <input type="number" id="m-maxlen" class="maxlen" min="2" max="30" step="1" value="7" inputmode="numeric">
+            <p class="hint">7 by default. Above 7, a name is written as separate words.</p></div>
+          <div class="filter-box"><input type="checkbox" id="m-clean" checked disabled aria-describedby="m-clean-h">
+            <div><label for="m-clean">Exclude vulgar words: always on</label>
+            <p class="hint" id="m-clean-h">Rude, slang, private body-part and evil words, in any language, are never shown. This cannot be turned off.</p></div></div>
+        </div>
+        <div class="actions"><button class="btn" type="submit">Form names</button></div>
+        <div class="msg" aria-live="polite"></div>
+      </form>
+      <div class="results" id="m-results" aria-live="polite"></div>
+    </section>
+
+    <!-- ───────────── Name from birth letter ───────────── -->
+    <section class="panel" id="panel-birth" role="tabpanel" aria-labelledby="tab-birth">
+      <div class="box world-only" id="w-letters-box" hidden>
+        <h2><span class="step">1</span>Choose a starting letter</h2>
+        <p class="lead">Birth stars are an Indian system, so for this language the name starts with a letter you choose from its alphabet. You can also leave the letter out and name by meaning only.</p>
+        <div class="examples" id="w-letters" role="group" aria-label="Starting letters"></div>
+      </div>
+      <form class="box indian-only" id="form-birth" novalidate>
+        <h2><span class="step">1</span>Find the birth letter</h2>
+        <p class="lead">The letter comes from the Moon's star (nakshatra) and its quarter (pada) at the time of birth.</p>
+        <div class="row c3">
+          <div><label class="field" for="b-date">Date of birth</label><input type="date" id="b-date" required></div>
+          <div><label class="field" for="b-time">Time of birth</label><input type="time" id="b-time" required></div>
+          <div><label class="field" for="b-zone">Time zone of the birth place</label>
+            <select id="b-zone">
+              <option value="330" selected>India (UTC+5:30)</option>
+              <option value="345">Nepal (UTC+5:45)</option>
+              <option value="300">Pakistan, Maldives (UTC+5)</option>
+              <option value="360">Bangladesh (UTC+6)</option>
+              <option value="240">Gulf: UAE, Oman (UTC+4)</option>
+              <option value="180">Saudi Arabia, Qatar (UTC+3)</option>
+              <option value="480">Singapore, Malaysia (UTC+8)</option>
+              <option value="600">Sydney, standard time (UTC+10)</option>
+              <option value="0">UK, standard time (UTC+0)</option>
+              <option value="60">Central Europe, standard time (UTC+1)</option>
+              <option value="-300">US Eastern, standard time (UTC−5)</option>
+              <option value="-360">US Central, standard time (UTC−6)</option>
+              <option value="-480">US Pacific, standard time (UTC−8)</option>
+            </select></div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Find birth letter</button>
+          <span class="hint" style="margin:0">or type the letter yourself below</span>
+        </div>
+        <div class="msg" aria-live="polite"></div>
+        <div id="b-out"></div>
+      </form>
+
+      <form class="box" id="form-letter" novalidate>
+        <h2><span class="step">2</span>Give the meaning</h2>
+        <p class="lead" id="l-lead">The name will start with the chosen letter and carry this meaning, or a raised form of the same meaning.</p>
+        <div class="mode-row"><span class="field" id="l-mode-l">Names from</span><div class="seg" role="radiogroup" aria-labelledby="l-mode-l" data-name="mode" id="l-mode">
+          <button type="button" role="radio" aria-checked="true" data-v="meaning">Meaning and starting letter</button>
+          <button type="button" role="radio" aria-checked="false" data-v="letter">Starting letter only</button></div></div>
+        <div class="row c2">
+          <div id="l-meaning-box"><label class="field" for="l-meaning">Meaning</label><input type="text" id="l-meaning" maxlength="200" placeholder="for example: knowledge" autocomplete="off" spellcheck="true" lang="en" autocapitalize="off" required></div>
+          <div><label class="field" for="l-letter">Starting letter</label><input type="text" id="l-letter" maxlength="8" placeholder="in any script, or in English letters (chu)" autocomplete="off" required>
+            <p class="hint">Filled in when you find the birth letter. You can change it.</p></div>
+        </div>
+        <div class="opts">
+          <div><span class="field" id="l-gender-l">Name for</span><div class="seg" role="radiogroup" aria-labelledby="l-gender-l" data-name="gender">
+            <button type="button" role="radio" aria-checked="true" data-v="any">Anyone</button>
+            <button type="button" role="radio" aria-checked="false" data-v="m">Boy</button>
+            <button type="button" role="radio" aria-checked="false" data-v="f">Girl</button></div></div>
+          <div class="indian-only"><span class="field" id="l-sys-l">Naming systems</span><div class="examples" style="margin:0" role="group" aria-labelledby="l-sys-l" data-name="systems"></div></div>
+          <div class="maxlen-box indian-only"><label class="field" for="l-maxlen">Longest name (letters)</label>
+            <input type="number" id="l-maxlen" class="maxlen" min="2" max="30" step="1" value="7" inputmode="numeric">
+            <p class="hint">7 by default. Above 7, a name is written as separate words.</p></div>
+          <div class="filter-box"><input type="checkbox" id="l-clean" checked disabled aria-describedby="l-clean-h">
+            <div><label for="l-clean">Exclude vulgar words: always on</label>
+            <p class="hint" id="l-clean-h">Rude, slang, private body-part and evil words, in any language, are never shown. This cannot be turned off.</p></div></div>
+        </div>
+        <div class="actions"><button class="btn" type="submit">Form names</button></div>
+        <div class="msg" aria-live="polite"></div>
+      </form>
+      <div class="results" id="l-results" aria-live="polite"></div>
+    </section>
+
+    <!-- ───────────── Name number (existing system, unchanged) ───────────── -->
+    <section class="panel" id="panel-number" role="tabpanel" aria-labelledby="tab-number">
+      <form class="box" id="form-number" novalidate>
+        <h2>What does a name mean?</h2>
+        <p class="lead">Type a name in the chosen language, or in English letters. You get its meaning, the words it is made of, the birth star (nakshatra), quarter and rashi its first letter belongs to, and its Namalogy number.</p>
+        <label class="field" for="n-name">Name</label>
+        <input type="text" id="n-name" maxlength="80" placeholder="for example: Sheelavathi, ಕಿರಣ, सौम्य, ശ്രീനിവാസ" autocomplete="off" required>
+        <div class="actions"><button class="btn" type="submit">Find meaning</button></div>
+        <div class="msg" aria-live="polite"></div>
+        <div id="n-out"></div>
+      </form>
+    </section>
+    <!-- ───────────── Root words ───────────── -->
+    <section class="panel" id="panel-roots" role="tabpanel" aria-labelledby="tab-roots">
+      <form class="box" id="form-roots" novalidate>
+        <h2>Root words of Sanskrit, Prakrit and Dravidian</h2>
+        <p class="lead">Type a meaning in English, or a root or word in Kannada, Devanagari or plain roman letters.</p>
+        <div class="stats" id="r-stats"></div>
+        <label class="field" for="r-q">Meaning or word</label>
+        <input type="text" id="r-q" maxlength="80" placeholder="for example: joy · nand · ಆನಂದ · water" autocomplete="off" required>
+        <div class="opts">
+          <div><label class="field" for="r-family">Language family</label>
+            <select id="r-family"><option value="">All families</option><option value="sanskrit">Sanskrit</option><option value="prakrit">Prakrit and Pali</option>
+              <option value="indo-aryan">Modern Indo-Aryan (Hindi, Marathi, Bengali …)</option><option value="dravidian">Dravidian (Kannada, Tamil, Telugu …)</option>
+              <option value="austroasiatic">Munda and Khasi</option><option value="tibeto-burman">Tibeto-Burman (Manipuri, Bodo, Mizo …)</option></select></div>
+          <div><span class="field" id="r-lev-l">Words</span><div class="seg" role="radiogroup" aria-labelledby="r-lev-l" data-name="level">
+            <button type="button" role="radio" aria-checked="true" data-v="">All words</button>
+            <button type="button" role="radio" aria-checked="false" data-v="base">Base words only</button></div></div>
+        </div>
+        <div class="actions"><button class="btn" type="submit">Find</button></div>
+        <div class="msg" aria-live="polite"></div>
+      </form>
+      <div class="results" id="r-results" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>This page works without the internet. Nothing you type leaves this computer.</p>
+    <p><b>In the dictionary</b> means the word is found in the project's Sanskrit dictionary. <b>Newly formed</b> means the system built it by rule; have a language scholar check it before you give it as a name.</p>
+    <p>The birth letter uses the Moon's place worked out by the standard astronomical series, counted from the Lahiri starting point used by Indian panchangas.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  // Where the API answers: the same site (naming.vandegnana.in, or the app run locally); from the GitHub Pages
+  // address the page calls naming.vandegnana.in.
+  const API = location.hostname.endsWith("github.io") ? "https://naming.vandegnana.in" : "";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const SYSTEMS = [
+    ["sanskrit", "Sanskrit"], ["prakrit", "Prakrit"], ["kannada", "Kannada form"], ["dravidian", "Native Kannada"],
+  ];
+  // the script names are shown in (owner 2026-11-20): Kannada by default
+  const SCRIPTS = [
+    ["kannada", "ಕನ್ನಡ · Kannada", "kn"], ["devanagari", "संस्कृत / हिन्दी · Devanagari", "sa"], ["telugu", "తెలుగు · Telugu", "te"],
+    ["tamil", "தமிழ் · Tamil", "ta"], ["malayalam", "മലയാളം · Malayalam", "ml"], ["bengali", "বাংলা · Bengali", "bn"],
+    ["gujarati", "ગુજરાતી · Gujarati", "gu"], ["gurmukhi", "ਪੰਜਾਬੀ · Punjabi", "pa"], ["oriya", "ଓଡ଼ିଆ · Odia", "or"],
+    ["roman", "English letters · Roman", "en"],
+  ];
+  const EXAMPLES = ["giver of joy", "light of knowledge", "lord of the three worlds", "fearless", "full of light", "golden light", "ocean of mercy", "one who has wisdom"];
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("naming." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("naming." + k, JSON.stringify(v)); } catch { /* storage may be off */ } },
+  };
+
+  // ── tabs
+  const tabs = $$(".tab");
+  function showTab(tab, focus) {
+    tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $("#" + t.getAttribute("aria-controls")).classList.toggle("on", on); });
+    if (focus) tab.focus();
+    store.set("tab", tab.id);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => showTab(t));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); showTab(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true); }
+    });
+  });
+  const savedTab = document.getElementById(store.get("tab", "tab-meaning"));
+  if (savedTab) showTab(savedTab);
+
+  // ── small controls
+  $$(".seg").forEach((seg) => seg.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $$("button", seg).forEach((x) => x.setAttribute("aria-checked", x === b));
+  }));
+  $$('[data-name="systems"]').forEach((box) => {
+    box.innerHTML = SYSTEMS.map(([id, name]) => `<button type="button" class="chip" aria-pressed="true" data-v="${id}">${name}</button>`).join("");
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const on = b.getAttribute("aria-pressed") === "true";
+      if (on && $$('[aria-pressed="true"]:not([hidden])', box).length === 1) return; // keep at least one
+      b.setAttribute("aria-pressed", !on);
+    });
+  });
+  let script = store.get("script", "kannada");
+  const WORLD = new Set();                       // world language codes (owner 2026-11-20)
+  const isWorld = () => WORLD.has(script);
+  function fillLanguages(list) {
+    for (const x of list) if (x.kind === "world") { WORLD.add(x.id); if (!SCRIPTS.some(([v]) => v === x.id)) SCRIPTS.push([x.id, x.name, x.lang]); }
+    if (!SCRIPTS.some(([v]) => v === script)) script = "kannada";
+    const opt = ([v, t]) => `<option value="${v}"${v === script ? " selected" : ""}>${esc(t)}</option>`;
+    $$(".script-select").forEach((sel) => {
+      sel.innerHTML = `<optgroup label="Indian languages">${SCRIPTS.filter(([v]) => !WORLD.has(v)).map(opt).join("")}</optgroup>`
+        + (WORLD.size ? `<optgroup label="World languages">${SCRIPTS.filter(([v]) => WORLD.has(v)).sort((a, b) => a[1].localeCompare(b[1])).map(opt).join("")}</optgroup>` : "");
+    });
+    syncWorld();
+  }
+  // a world language: no birth stars, no Indian naming systems, no root words; its own alphabet for starting letters
+  async function syncWorld() {
+    document.body.classList.toggle("world", isWorld());
+    $("#w-letters-box").hidden = !isWorld();
+    $("#tab-birth").textContent = isWorld() ? "Name from starting letter" : "Name from birth letter";
+    $("#tab-roots").hidden = isWorld();
+    if (isWorld() && $("#tab-roots").getAttribute("aria-selected") === "true") showTab($("#tab-meaning"));
+    if (isWorld()) {
+      try {
+        const lang = await (await fetch(API + "/naming/world/" + encodeURIComponent(script))).json();
+        $("#w-letters").innerHTML = (lang.alphabet || []).map((a) => `<button type="button" class="chip" data-wl="${esc(a.letter)}" lang="${esc(script)}">${esc(a.letter)}${a.english && a.english !== a.letter ? `<small>${esc(a.english)}</small>` : ""}</button>`).join("");
+        document.documentElement.dir = "ltr";
+      } catch { $("#w-letters").innerHTML = ""; }
+    }
+  }
+  fetch(API + "/naming/scripts").then((r) => r.json()).then((d) => fillLanguages(d.scripts || [])).catch(() => fillLanguages([]));
+  $("#w-letters-box").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-wl]"); if (!b) return;
+    $$("[data-wl]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    setLetter(b.dataset.wl, "");
+    $("#l-meaning").focus();
+    if (letterOnly() || $("#l-meaning").value.trim()) $("#form-letter").requestSubmit();
+  });
+  // Kannada form and Native Kannada names are Kannada words: offered only with Kannada or English letters (owner 2026-11-20)
+  const KANNADA_ONLY = ["kannada", "dravidian"];
+  const kannadaShown = () => script === "kannada" || script === "roman";
+  function syncSystems() {
+    $$('[data-name="systems"] [data-v]').forEach((b) => { b.hidden = KANNADA_ONLY.includes(b.dataset.v) && !kannadaShown(); });
+    $$('[data-name="systems"]').forEach((box) => {         // keep at least one system on
+      if (!$$('[aria-pressed="true"]:not([hidden])', box).length) {
+        const first = $('[data-v]:not([hidden])', box);
+        if (first) first.setAttribute("aria-pressed", "true");
+      }
+    });
+  }
+  $$(".script-select").forEach((sel) => {
+    sel.innerHTML = SCRIPTS.map(([v, t]) => `<option value="${v}"${v === script ? " selected" : ""}>${t}</option>`).join("");
+    sel.addEventListener("change", () => {
+      script = sel.value; store.set("script", script);
+      $$(".script-select").forEach((x) => { x.value = script; });
+      syncSystems(); syncWorld();
+      if (isWorld()) { setLetter("", ""); $("#b-out").innerHTML = ""; }
+      shownScript = script;
+      // what is on the page is shown again in the chosen language: birth letter, names, root words
+      (async () => {
+        if (!isWorld() && $("#b-out").innerHTML.trim() && $("#b-date").value && $("#b-time").value) {
+          await new Promise((done) => { birthDone = done; $("#form-birth").requestSubmit(); });
+        }
+        [["#form-meaning", "#m-results"], ["#form-letter", "#l-results"]].forEach(([f, r]) => { if ($(r)._last) $(f).requestSubmit(); });
+        if (!isWorld() && $("#r-results").innerHTML.trim() && $("#r-q").value.trim()) $("#form-roots").requestSubmit();
+        if ($("#n-out").innerHTML.trim() && $("#n-name").value.trim()) $("#form-number").requestSubmit();
+      })();
+    });
+  });
+  syncSystems();
+  $("#m-examples").innerHTML = EXAMPLES.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join("");
+  $("#m-examples").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#m-meaning").value = b.textContent; $("#form-meaning").requestSubmit();
+  });
+  const opts = (form) => ({
+    gender: $('[data-name="gender"] [aria-checked="true"]', form).dataset.v,
+    systems: $$('[data-name="systems"] [aria-pressed="true"]:not([hidden])', form).map((b) => b.dataset.v),
+    max_letters: Math.min(30, Math.max(2, parseInt($(".maxlen", form).value, 10) || 7)),
+    script,
+  });
+
+  // ── server calls
+  async function call(path, body) {
+    let res;
+    try { res = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+    catch { throw new Error("The server could not be reached. Check that the app is running."); }
+    let data = null;
+    try { data = await res.json(); } catch { /* not JSON */ }
+    if (!res.ok) {
+      const d = data && data.detail;
+      throw new Error(typeof d === "string" ? d : "The request was not accepted. Check what you typed and try again.");
+    }
+    return data;
+  }
+  const msg = (form, text, kind = "err") => { $(".msg", form).innerHTML = text ? `<div class="note ${kind}">${text}</div>` : ""; };
+  function busy(form, on) { const b = $('button[type="submit"]', form); b.disabled = on; if (on) { b.dataset.t = b.textContent; b.textContent = "Working…"; } else if (b.dataset.t) b.textContent = b.dataset.t; }
+  const skeleton = (n = 4) => `<div class="sys"><div class="grid">${'<div class="skel"></div>'.repeat(n)}</div></div>`;
+
+  // ── results
+  const v = (x) => (x ? `<span lang="${esc(x.lang || "kn")}">${esc(x.shown)}</span> <span class="en">(${esc(x.english)})</span>` : "");
+  let shownScript = script;                     // the script of the names on the page now
+  let birthDone = null;                         // resolves when a birth-letter request finishes
+  const setLetter = (shown, kn) => { const box = $("#l-letter"); box.value = shown; box.dataset.shown = shown; box.dataset.kn = kn || ""; };
+  const currentScript = () => shownScript;
+  const scriptLang = () => (SCRIPTS.find(([v]) => v === shownScript) || SCRIPTS[0])[2];
+  function card(e, tiers) {
+    const badges = [];
+    if (e.tier && tiers && tiers[e.tier]) badges.push(`<span class="badge tier">${esc(tiers[e.tier])}</span>`);
+    if (e.system === "curated") badges.push(e.kind === "traditional" ? '<span class="badge ok">Real name</span>' : '<span class="badge">Formed from real words</span>', e.near ? '<span class="badge">Nearest sound</span>' : "");
+    else if (e.system === "existing") badges.push(`<span class="badge ok">${e.match >= 0.99 ? "Same meaning" : "Close meaning"}</span>`, '<span class="badge">Existing name</span>');
+    else if (e.attested === true) badges.push('<span class="badge ok">In the dictionary</span>');
+    else if (e.attested === false) badges.push('<span class="badge">Newly formed</span>');
+    else badges.push('<span class="badge">Formed by rule</span>');
+    badges.push(`<span class="badge">${e.aksharas} letter${e.aksharas === 1 ? "" : "s"}</span>`);
+    if (e.number) badges.push(`<span class="badge num" title="Existing Namalogy letter count: total and single number">Number ${e.number.total} → ${e.number.single}</span>`);
+    const parts = e.parts.length ? `<ul class="parts">${e.parts.map((p) => `<li><span class="p">${esc(p.part)}</span><span class="m">${esc(p.meaning)}</span></li>`).join("")}</ul>` : "";
+    const steps = e.steps.length ? `<ol class="steps">${e.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : "";
+    const how = parts || steps ? `<details><summary>How it was formed</summary>${parts}${steps}</details>` : "";
+    const shown = e.display || e.word, lang = scriptLang(), sc = currentScript();
+    const forms = e.system === "world" ? [e.english && e.english !== shown ? `<span class="eng">${esc(e.english)}</span>` : ""] : [sc !== "roman" && e.english ? `<span class="eng">${esc(e.english)}</span>` : "",
+      `<span class="rom">${esc(e.roman)}</span>`,
+      sc !== "kannada" ? `<span lang="kn">${esc(e.word)}</span>` : "",
+      sc !== "devanagari" && e.devanagari ? `<span lang="sa">${esc(e.devanagari)}</span>` : ""].join("");
+    return `<article class="card">
+      <div class="card-top"><div class="word" lang="${lang}">${esc(shown)}</div><button type="button" class="icon-btn" data-copy="${esc(shown)}" aria-label="Copy ${esc(shown)}">Copy</button></div>
+      <div class="forms">${forms}</div>
+      <p class="meaning">${esc(e.meaning)}</p>
+      ${e.origin ? `<p class="origin"><b>Origin:</b> ${esc(e.origin)}${e.root ? ` · root ${esc(e.root)}` : ""}</p>` : ""}
+      ${e.also && e.also.length ? `<p class="also">${e.also.map((a) => `${esc(a.label)}: <span lang="${lang}">${esc(a.display)}</span>${a.english && a.english !== a.display ? ` <span class="en">(${esc(a.english)})</span>` : ""}`).join(" · ")}</p>` : ""}
+      <div class="badges">${badges.join("")}</div>
+      ${e.note ? `<p class="small">${esc(e.note)}</p>` : ""}
+      ${how}
+    </article>`;
+  }
+  // spelling help (owner 2026-11-20): suggested words as buttons; a click puts the word in and forms names again
+  const suggest = (data) => {
+    const pairs = Object.entries(data.suggestions || {}).filter(([w]) => (data.not_understood || []).includes(w));
+    if (!pairs.length) return "";
+    return `<div class="suggest-row">${pairs.map(([w, list]) => `Did you mean ${list.map((s) =>
+      `<button type="button" class="suggest" data-from="${esc(w)}" data-to="${esc(s)}">${esc(s)}</button>`).join(" ")} for <b>${esc(w)}</b>?`).join("<br>")}</div>`;
+  };
+  // sorting (owner 2026-11-20): longest/shortest first and other orders; done in the page, every list sorted on its own
+  const SORTS = [
+    ["best", "Best match (as formed)"],
+    ["long", "Longest first"],
+    ["short", "Shortest first"],
+    ["az", "Alphabetical (A → Z, ಅ → ಹ)"],
+    ["za", "Alphabetical (Z → A, ಹ → ಅ)"],
+    ["easy", "Easiest to say first"],
+    ["dict", "Dictionary words first"],
+    ["num", "By name number (1 → 9)"],
+  ];
+  let coll = new Intl.Collator("kn");
+  const len = (e) => e.aksharas || 0;
+  const SORT_FN = {
+    long: (a, b) => len(b) - len(a) || b.roman.length - a.roman.length,
+    short: (a, b) => len(a) - len(b) || a.roman.length - b.roman.length,
+    az: (a, b) => coll.compare(a.display || a.word, b.display || b.word),
+    za: (a, b) => coll.compare(b.display || b.word, a.display || a.word),
+    easy: (a, b) => (a.ease ?? 0) - (b.ease ?? 0) || len(a) - len(b),
+    dict: (a, b) => (b.attested === true) - (a.attested === true),
+    num: (a, b) => ((a.number && a.number.single) || 99) - ((b.number && b.number.single) || 99),
+  };
+  let sortMode = store.get("sort", "best");
+  if (sortMode !== "best" && !SORT_FN[sortMode]) sortMode = "best";
+  const sorted = (items) => (SORT_FN[sortMode] ? [...items].sort(SORT_FN[sortMode]) : items);   // stable: ties keep best-match order
+  const sortbar = (id) => `<div class="sortbar"><label for="${id}-sort">Sort names</label><select class="sort-select" id="${id}-sort">${
+    SORTS.map(([v, t]) => `<option value="${v}"${v === sortMode ? " selected" : ""}>${t}</option>`).join("")}</select></div>`;
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest(".sort-select"); if (!sel) return;
+    sortMode = sel.value; store.set("sort", sortMode);
+    $$(".results").forEach((box) => { if (box._last) render(box, ...box._last); });
+    const again = document.getElementById(sel.id); if (again) again.focus();
+  });
+  function render(target, data, letterMode) {
+    target._last = [data, letterMode];
+    shownScript = data.script || "kannada";
+    coll = new Intl.Collator(scriptLang());
+    const out = [];
+    if (!data.understood && data.existing && data.existing.length) {
+      target.innerHTML = `<div class="note warn">The meaning could not be read word by word, so no new name was formed. These existing names match it.</div><section class="sys"><div class="grid">${data.existing.map((e) => card(e, null)).join("")}</div></section>`;
+      return;
+    }
+    if (data.refused) {
+      target.innerHTML = `<div class="note warn"><b>No names for this meaning.</b> It contains a rude, vulgar or private body-part word, and such words are never used in a name. Type a different meaning.</div>`;
+      return;
+    }
+    if (!data.understood) {
+      target.innerHTML = `<div class="note warn"><b>The meaning could not be read.</b> Use simple words such as “light”, “giver of joy” or “lord of knowledge”.${data.not_understood && data.not_understood.length ? ` Words not known: ${data.not_understood.map(esc).join(", ")}.` : ""}${suggest(data)}</div>`;
+      return;
+    }
+    if (data.corrected) out.push(`<div class="note info">Spelling corrected: you typed “${esc(data.typed)}”, read as “<b>${esc(data.corrected)}</b>”.</div>`);
+    out.push(sortbar(target.id));
+    if (data.kannada_only_hidden) out.push(`<p class="read">Native Kannada and Kannada-form names are Kannada words, so they are shown only in Kannada and in English letters. The names below are written as this language says them.</p>`);
+    if (data.filtered) out.push(`<p class="read">Word filter: ${data.filtered} name${data.filtered === 1 ? " was" : "s were"} left out because ${data.filtered === 1 ? "it sounds" : "they sound"} like or ${data.filtered === 1 ? "means" : "mean"} a rude, vulgar, body-part or evil word.</p>`);
+    if (data.letter_only) out.push(`<p class="read">Starting letter only: <b>${data.letter_view ? v(data.letter_view) : esc(data.letter)}</b> · no meaning asked</p>`);
+    else out.push(`<p class="read">Read as: <code>${esc(data.understood)}</code>${letterMode ? ` · starting letter <b>${data.letter_view ? v(data.letter_view) : esc(data.letter)}</b>` : ""}</p>`);
+    if (data.not_understood && data.not_understood.length) out.push(`<div class="note warn">These words were not known and were left out: <b>${data.not_understood.map(esc).join(", ")}</b>.${suggest(data)}</div>`);
+    let total = 0;
+    const ONE = ["sanskrit", "prakrit", "kannada"];
+    const comb = data.combined;
+    if (!comb && data.existing && data.existing.length) {
+      total += data.existing.length;
+      out.push(`<section class="sys"><div class="sys-head"><h3>Existing names</h3><span>${data.letter_only ? "Real names from your own name lists that start with this letter." : "Real names from your own name lists whose meaning matches."} Spelling is as it stands in the list.</span><span class="count">${data.existing.length} name${data.existing.length === 1 ? "" : "s"}</span></div><div class="grid">${sorted(data.existing).map((e) => card(e, null)).join("")}</div></section>`);
+    }
+    const distinct = data.distinctive || {};
+    const exactCount = Object.values(data.results).reduce((a, v) => a + v.length, 0) + Object.values(distinct).reduce((a, v) => a + v.length, 0);
+    // two lists per system (owner 2026-11-20): Simple = common words, Distinctive = rarer real words, for choosing between
+    const lists = (simple, rare, tiers) => {
+      const block = (title, hint, items) => items.length
+        ? `<div class="list-head"><h4>${title}</h4><span>${hint}</span></div><div class="grid">${sorted(items).map((e) => card(e, tiers)).join("")}</div>` : "";
+      return data.letter_only
+        ? block("Simple", "Name words of the checked list that start with this letter.", simple) + block("Distinctive", "Real dictionary words with a good meaning that start with this letter, commonest first.", rare)
+        : block("Simple", "Common, easy words.", simple) + block("Distinctive", "Rarer real words with this meaning, for a name that stands out.", rare);
+    };
+    if (letterMode && data.near && exactCount === 0) out.push(`<div class="empty">No name starting exactly with <b lang="kn">${esc(data.letter)}</b> could be formed for this meaning.</div>`);
+    // one continuous list (owner 2026-11-20): each name once, its origin and other forms on the card
+    const oneList = (c, title, hint) => {
+      const n = c.simple.length + c.distinctive.length;
+      return n ? `<section class="sys"><div class="sys-head"><h3>${title}</h3><span>${hint}</span><span class="count">${n} name${n === 1 ? "" : "s"}</span></div>${lists(c.simple, c.distinctive, data.tiers)}</section>` : "";
+    };
+    if (comb && !(letterMode && data.near && exactCount === 0)) {
+      total += comb.simple.length + comb.distinctive.length;
+      out.push(oneList(comb, "Names", "Each name once. Under each name: where it comes from (Sanskrit, its Prakrit or Kannada form, or your own name list), and its other forms.")
+        || `<div class="empty">No name could be formed for this meaning${letterMode ? ` with the letter <b lang="kn">${esc(data.letter)}</b>` : ""}.</div>`);
+    }
+    for (const [id, items] of Object.entries(data.results)) {
+      if (letterMode && data.near && exactCount === 0) break;
+      if (comb && ONE.includes(id)) continue;
+      const rare = distinct[id] || [];
+      const count = items.length + rare.length;
+      total += count;
+      const name = data.systems[id];
+      const note = (data.notes && data.notes[id]) || "";
+      const body = count
+        ? (id === "world" ? `<div class="grid">${sorted(items).map((e) => card(e, data.tiers)).join("")}</div>` : lists(items, rare, data.tiers))
+        : `<div class="empty">${id === "world" ? esc(note || "No name was found for this meaning.") : letterMode ? `No word starting with <b lang="kn">${esc(data.letter)}</b> could be formed in this system for this meaning.` : "No word could be formed in this system for this meaning."}${id === "dravidian" ? " Native Kannada words are listed for fewer ideas than Sanskrit." : ""}</div>`;
+      out.push(`<section class="sys"><div class="sys-head"><h3>${esc(name)}</h3><span>${esc(note)}</span><span class="count">${count} name${count === 1 ? "" : "s"}</span></div>${body}</section>`);
+    }
+    if (letterMode && data.near) {
+      const n = data.near;
+      out.push(`<div class="note info near-note"><b>Nearest letter: ${n.letter_view ? v(n.letter_view) : esc(n.letter)}</b><br>${esc(n.why)}</div>`);
+      if (n.combined) out.push(oneList(n.combined, "Names · nearest letter", `Start with <b>${n.letter_view ? v(n.letter_view) : esc(n.letter)}</b>, not with <b>${data.letter_view ? v(data.letter_view) : esc(data.letter)}</b>. Each name once, with its origin.`));
+      if (!n.combined && n.existing && n.existing.length) out.push(`<section class="sys"><div class="sys-head"><h3>Existing names · nearest letter</h3><span>Real names from your own name lists.</span><span class="count">${n.existing.length} name${n.existing.length === 1 ? "" : "s"}</span></div><div class="grid">${sorted(n.existing).map((e) => card(e, null)).join("")}</div></section>`);
+      for (const [id, items] of Object.entries(n.results)) {
+        if (n.combined && ONE.includes(id)) continue;
+        const rare = (n.distinctive || {})[id] || [];
+        if (!items.length && !rare.length) continue;
+        const count = items.length + rare.length;
+        out.push(`<section class="sys"><div class="sys-head"><h3>${esc(data.systems[id])} · nearest letter</h3><span>Starts with <b>${n.letter_view ? v(n.letter_view) : esc(n.letter)}</b>, not with <b>${data.letter_view ? v(data.letter_view) : esc(data.letter)}</b>.</span><span class="count">${count} name${count === 1 ? "" : "s"}</span></div>${lists(items, rare, data.tiers)}</section>`);
+      }
+    } else if (letterMode && total === 0) out.push(`<div class="note info">Few words begin with <b lang="kn">${esc(data.letter)}</b>. Try another letter of the same birth star, or a wider meaning.</div>`);
+    target.innerHTML = out.join("");
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button.suggest"); if (!b) return;
+    const box = b.closest(".results"); if (!box) return;
+    const input = document.getElementById(box.id.replace("-results", "-meaning")); if (!input) return;
+    const from = b.dataset.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    input.value = input.value.replace(new RegExp(`\\b${from}\\b`, "i"), b.dataset.to);
+    input.closest("form").requestSubmit();
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1400); }
+    catch { b.textContent = "Select and copy"; }
+  });
+
+  // ── name from meaning
+  $("#form-meaning").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, meaning = $("#m-meaning").value.trim(), target = $("#m-results");
+    if (!meaning) { msg(form, "Type the meaning the name should carry."); $("#m-meaning").focus(); return; }
+    msg(form, ""); busy(form, true); target.innerHTML = skeleton();
+    try { render(target, await call("/naming/form", { meaning, ...opts(form) }), false); store.set("meaning", meaning); }
+    catch (err) { target.innerHTML = ""; msg(form, esc(err.message)); }
+    finally { busy(form, false); }
+  });
+  $("#m-meaning").value = store.get("meaning", "");
+
+  // ── birth letter
+  const today = new Date();
+  $("#b-date").max = today.toISOString().slice(0, 10);
+  $("#b-date").value = store.get("bdate", "");
+  $("#b-time").value = store.get("btime", "");
+  $("#form-birth").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, date = $("#b-date").value, time = $("#b-time").value;
+    if (!date || !time) { msg(form, "Give both the date and the time of birth."); return; }
+    msg(form, ""); busy(form, true);
+    try {
+      const d = await call("/naming/birth-letters", { date, time, utc_offset_minutes: Number($("#b-zone").value), script });
+      store.set("bdate", date); store.set("btime", time);
+      const lv = d.letters_view || d.letters_of_star.map((l) => ({ shown: l, english: "", lang: "kn" }));
+      const chips = lv.map((l, i) => `<button type="button" class="chip letter" role="radio" aria-checked="${i + 1 === d.pada}" data-l="${esc(l.shown)}" data-kn="${esc(l.kn || l.shown)}" lang="${esc(l.lang)}">${esc(l.shown)}<small>${esc((l.english || "").toLowerCase())} · quarter ${i + 1}</small></button>`).join("");
+      $("#b-out").innerHTML = `<div class="birth">
+        <dl><div><dt>Birth star</dt><dd>${d.nakshatra_view ? `<span lang="${esc(d.nakshatra_view.lang)}">${esc(d.nakshatra_view.shown)}</span> <span class="en">(${esc(d.nakshatra)})</span>` : esc(d.nakshatra)}</dd></div>
+            <div><dt>Quarter (pada)</dt><dd>${d.pada} of 4</dd></div>
+            <div><dt>Moon sign (rashi)</dt><dd>${d.rashi_view ? `<span lang="${esc(d.rashi_view.lang)}">${esc(d.rashi_view.shown)}</span> <span class="en">(${esc(d.rashi)})</span>` : esc(d.rashi)}</dd></div>
+            <div><dt>Birth letter</dt><dd style="font-size:22px">${d.letter_view ? v(d.letter_view) : esc(d.letter)}</dd></div></dl>
+        <span class="field" id="b-letters-l">Letters of this star</span>
+        <div class="examples" style="margin:0" role="radiogroup" aria-labelledby="b-letters-l" id="b-letters">${chips}</div>
+        <p class="hint">The marked letter is the one for the birth quarter. The other three belong to the same star and are used when the first gives no good name.</p>
+        ${d.near_boundary ? `<div class="note warn">The birth time is only about <b>${d.minutes_to_boundary} minutes</b> from the next quarter. A small error in the recorded time could change the letter.</div>` : ""}
+      </div>`;
+      setLetter(d.letter_view ? d.letter_view.shown : d.letter, d.letter);
+      $("#l-meaning").focus();
+    } catch (err) { $("#b-out").innerHTML = ""; msg(form, esc(err.message)); }
+    finally { busy(form, false); if (birthDone) { birthDone(); birthDone = null; } }
+  });
+  $("#b-out").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-l]"); if (!b) return;
+    $$("[data-l]", $("#b-out")).forEach((x) => x.setAttribute("aria-checked", x === b));
+    setLetter(b.dataset.l, b.dataset.kn);
+    if (letterOnly() || $("#l-meaning").value.trim()) $("#form-letter").requestSubmit();
+  });
+  $("#form-letter").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const box = $("#l-letter"), typed = box.value.trim();
+    // a letter filled in from the birth star is sent exactly (Tamil writes ದು and ಧು alike: து)
+    const letter = box.dataset.kn && typed === box.dataset.shown ? box.dataset.kn : typed;
+    const form = e.currentTarget, meaning = $("#l-meaning").value.trim(), target = $("#l-results");
+    if (letterOnly()) {
+      if (!letter) { msg(form, "Find the birth letter in step 1, or type a starting letter."); $("#l-letter").focus(); return; }
+      msg(form, ""); busy(form, true); target.innerHTML = skeleton();
+      try { render(target, await call("/naming/letter-only", { letter, ...opts(form) }), true); }
+      catch (err) { target.innerHTML = ""; msg(form, esc(err.message)); }
+      finally { busy(form, false); }
+      return;
+    }
+    if (!meaning) { msg(form, "Type the meaning the name should carry."); $("#l-meaning").focus(); return; }
+    if (!letter) { msg(form, "Find the birth letter in step 1, or type a starting letter."); $("#l-letter").focus(); return; }
+    msg(form, ""); busy(form, true); target.innerHTML = skeleton();
+    try { render(target, await call("/naming/form-with-letter", { meaning, letter, ...opts(form) }), true); store.set("lmeaning", meaning); }
+    catch (err) { target.innerHTML = ""; msg(form, esc(err.message)); }
+    finally { busy(form, false); }
+  });
+  $("#l-meaning").value = store.get("lmeaning", "");
+  // starting letter only (owner 2026-11-20): no meaning, the best unique names that start with the letter
+  function letterOnly() { return $('#l-mode [aria-checked="true"]').dataset.v === "letter"; }
+  function syncMode() {
+    const only = letterOnly();
+    document.body.classList.toggle("letter-only", only);
+    $("#l-lead").textContent = only ? "The best names that start with the chosen letter, each word once, with no meaning asked."
+                                    : "The name will start with the chosen letter and carry this meaning, or a raised form of the same meaning.";
+    $("#l-meaning").required = !only;
+    store.set("lmode", only ? "letter" : "meaning");
+  }
+  $("#l-mode").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $$("button", $("#l-mode")).forEach((x) => x.setAttribute("aria-checked", x === b));
+    syncMode();
+    $("#l-results").innerHTML = "";
+    if ($("#l-letter").value.trim() && (letterOnly() || $("#l-meaning").value.trim())) $("#form-letter").requestSubmit();
+  });
+  if (store.get("lmode", "meaning") === "letter") $$("button", $("#l-mode")).forEach((x) => x.setAttribute("aria-checked", x.dataset.v === "letter"));
+  syncMode();
+
+  // ── root words
+  const get = async (url) => { const r = await fetch(API + url); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || "The request failed."); return d; };
+  const num = (n) => Number(n).toLocaleString("en-IN");
+  let rootsLast = null;
+  get("/naming/roots/summary").then((s) => {
+    if (!s.available) { $("#r-stats").innerHTML = '<div class="note warn">The root-word database has not been built yet.</div>'; return; }
+    $("#r-stats").innerHTML = s.families.map((f) => `<div class="stat"><div class="k">${esc(f.name)}</div><div class="v">${num(f.roots)} roots</div><small>${num(f.levels.base || 0)} base words · ${num(f.words)} words in all · ${f.word_languages.length} language${f.word_languages.length === 1 ? "" : "s"}</small></div>`).join("")
+      + `<p class="small" style="grid-column:1/-1">${num(s.languages)} languages. Our own meanings written so far: ${num(s.own_meanings)}. Still to write: ${num(s.meanings_waiting)}.</p>`;
+    rootsLast = rootsLast || { sources: s.sources };
+    $("#r-results").dataset.sources = s.sources.map((x) => `${x.title} — ${x.licence}`).join(" · ");
+  }).catch(() => {});
+  const rootCard = (r) => `<button type="button" class="card rootcard" data-root="${r.id}">
+      <div class="card-top"><div class="word" lang="${scriptLang()}">${esc(r.display || r.kannada || r.roman)}</div><span class="badge tier">${esc(r.language)}</span></div>
+      <div class="forms"><span class="rom">${esc(r.family === "sanskrit" ? "√" + r.roman : r.roman)}</span>${r.devanagari ? `<span lang="sa">${esc(r.devanagari)}</span>` : ""}</div>
+      <p class="meaning">${r.meaning ? esc(r.meaning) : '<span class="small">Meaning not written yet</span>'}</p>${r.meaning_kn ? `<p class="meaning" lang="kn">${esc(r.meaning_kn)}</p>` : ""}
+      <div class="badges">${r.class ? `<span class="badge">${esc(r.family === "sanskrit" ? "class " + r.class : r.class)}</span>` : ""}<span class="badge">${num(r.words)} word${r.words === 1 ? "" : "s"}</span>${r.meaning_native ? `<span class="badge" lang="sa">${esc(r.meaning_native)}</span>` : ""}</div>
+    </button>`;
+  const wordRow = (w, levels) => `<div class="wordrow"><div class="w" lang="${scriptLang()}">${esc(w.display || w.kannada || w.word)}<small>${esc(w.roman || w.word)}${w.kannada && w.language !== "Kannada" && w.family === "dravidian" ? " · " + esc(w.word) : ""}</small></div>
+      <div>${w.meaning ? esc(w.meaning) : '<span class="small">Meaning not written yet</span>'}${w.meaning_kn ? `<div lang="kn">${esc(w.meaning_kn)}</div>` : ""}<div class="tags">${w.meaning_by === "own" ? '<span class="badge ok">Our meaning</span>' : ""}<span class="badge tier">${esc(w.language)}</span><span class="badge">${esc(levels[w.level] || w.level)}</span>${w.pos ? `<span class="badge">${esc(w.pos)}</span>` : ""}${w.root ? `<span class="badge${w.root_id ? " ok" : ""}"${w.root_id ? ` data-root="${w.root_id}" style="cursor:pointer"` : ""}>root ${esc(w.root)}</span>` : ""}${w.etymon ? `<span class="badge">from ${esc(w.etymon)}</span>` : ""}${w.family !== "prakrit" && w.origin && w.origin !== "unknown" ? `<span class="badge" title="${esc(w.origin_basis || "")}">${esc(w.origin)}</span>` : ""}${w.family === "prakrit" && w.origin ? `<span class="badge">Sanskrit: ${esc(w.origin)}</span>` : ""}${w.parts ? `<span class="badge">${esc(w.parts)}</span>` : ""}</div></div></div>`;
+  const LEVELS = { base: "Base word", derived: "Derived word", compound: "Compound" };
+  function showRootResults(d) {
+    const t = $("#r-results"), out = [];
+    out.push(`<section class="sys"><div class="sys-head"><h3>Roots</h3><span>Press a root to see the words that come from it.</span><span class="count">${d.roots.length} shown</span></div>${d.roots.length ? `<div class="grid">${d.roots.map(rootCard).join("")}</div>` : '<div class="empty">No root matches.</div>'}</section>`);
+    out.push(`<section class="sys"><div class="sys-head"><h3>Words</h3><span>Words spelt like this, or whose meaning holds these words.</span><span class="count">${d.words.length} shown</span></div>${d.words.length ? `<div class="box">${d.words.map((w) => wordRow(w, LEVELS)).join("")}</div>` : '<div class="empty">No word matches.</div>'}</section>`);
+    if (t.dataset.sources) out.push(`<p class="small">Sources: ${esc(t.dataset.sources)}</p>`);
+    t.innerHTML = out.join("");
+  }
+  $("#form-roots").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, q = $("#r-q").value.trim(), t = $("#r-results");
+    if (!q) { msg(form, "Type a meaning or a word."); $("#r-q").focus(); return; }
+    const pick = (n) => ($(`[data-name="${n}"] [aria-checked="true"]`, form) || {}).dataset?.v || "";
+    msg(form, ""); busy(form, true); t.innerHTML = skeleton();
+    try {
+      const p = new URLSearchParams({ q, limit: "60", script }); if ($("#r-family").value) p.set("family", $("#r-family").value); if (pick("level")) p.set("level", pick("level"));
+      rootsLast = await get("/naming/roots/search?" + p); showRootResults(rootsLast); store.set("rq", q);
+    } catch (err) { t.innerHTML = ""; msg(form, esc(err.message)); }
+    finally { busy(form, false); }
+  });
+  $("#r-q").value = store.get("rq", "");
+  $("#r-results").addEventListener("click", async (e) => {
+    if (e.target.closest("[data-back]")) { if (rootsLast && rootsLast.roots) showRootResults(rootsLast); return; }
+    const b = e.target.closest("[data-root]"); if (!b) return;
+    const t = $("#r-results");
+    try {
+      const r = await get("/naming/roots/" + b.dataset.root + "?script=" + encodeURIComponent(script));
+      const readings = r.readings.length ? `<details open><summary>As the old root list (Dhatupatha) gives it</summary><ol class="steps">${r.readings.map((x) => `<li><span lang="sa">${esc(x.taught_form)}</span> · <span lang="sa">${esc(x.meaning_sanskrit || "")}</span> · class ${esc(x.gana)}${esc(x.pada)}</li>`).join("")}</ol></details>` : "";
+      const skt = (r.sanskrit_roots || []).map((x) => `<span class="badge ok" data-root="${x.id}" style="cursor:pointer">Sanskrit root √${esc(x.roman)}</span>`).join("");
+      t.innerHTML = `<button type="button" class="back" data-back>← Back to the results</button>
+        <div class="box"><div class="card-top"><div class="word" lang="${scriptLang()}">${esc(r.display || r.kannada || r.roman)}</div><span class="badge tier">${esc(r.language)}</span></div>
+        <div class="forms"><span class="rom">${esc(r.family === "sanskrit" ? "√" + r.roman : r.roman)}</span>${r.devanagari ? `<span lang="sa">${esc(r.devanagari)}</span>` : ""}</div>
+        <p class="meaning">${r.meaning ? esc(r.meaning) : '<span class="small">Meaning not written yet</span>'}</p>${r.meaning_kn ? `<p class="meaning" lang="kn">${esc(r.meaning_kn)}</p>` : ""}<div class="badges">${skt}${r.note ? `<span class="badge">${esc(r.note)}</span>` : ""}</div>${readings}</div>
+        <section class="sys"><div class="sys-head"><h3>Words from this root</h3><span>Base and derived words first.</span><span class="count">${r.word_list.length} shown of ${num(r.words)}</span></div>
+        ${r.word_list.length ? `<div class="box">${r.word_list.map((w) => wordRow(w, LEVELS)).join("")}</div>` : '<div class="empty">The sources tie no word to this root.</div>'}</section>`;
+      t.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) { /* keep the list */ }
+  });
+
+  // ── name meaning (owner 2026-11-20): meaning, parts, birth star / quarter / rashi of the first letter, number
+  let nameLast = null;
+  function showMeaning(d) {
+    const out = [];
+    if (d.refused) { $("#n-out").innerHTML = '<div class="note warn">This name contains a rude, vulgar or private body-part word, so nothing is shown for it.</div>'; return; }
+    const head = d.view ? `<div class="word" lang="${esc(d.view.lang)}">${esc(d.view.shown)}</div><div class="forms"><span class="eng">${esc(d.view.english)}</span>${d.kannada && d.script !== "kannada" ? `<span lang="kn">${esc(d.kannada)}</span>` : ""}</div>` : "";
+    out.push(`<div class="box meaning-box">${head}`);
+    const means = (d.from_lists || []).map((m) => `<li>${esc(m.meaning)} <span class="badge ok">${esc(m.source)}</span></li>`)
+      .concat((d.from_words || []).map((m) => `<li>${esc(m.meaning)}${m.meaning_kn ? ` <span lang="kn" class="en">${esc(m.meaning_kn)}</span>` : ""} <span class="badge">${esc(m.source)}</span></li>`));
+    if (means.length) out.push(`<h3 class="mh">Meaning</h3><ul class="means">${means.join("")}</ul>`);
+    if ((d.parts || []).length) out.push(`<h3 class="mh">Made of</h3><ul class="parts">${d.parts.map((p) => `<li><span class="p"><span lang="${esc(p.lang)}">${esc(p.part)}</span> <span class="en">(${esc(p.english)})</span></span><span class="m">${esc(p.meaning)}</span></li>`).join("")}</ul>`
+      + (!means.length ? '<p class="hint">The name is not in the dictionaries as one word, so its meaning is read from the words it is made of.</p>' : ""));
+    if (!d.found) out.push('<div class="note warn">No meaning was found for this name in your name lists or in the dictionaries. Check the spelling, or type it in its own script.</div>');
+    if ((d.stars || []).length) {
+      const near = d.stars.some((x) => x.near);
+      out.push(`<h3 class="mh">Birth star of its first letter</h3>${near ? '<p class="hint">No birth star lists this exact first sound. These stars have the same first consonant.</p>' : ""}
+        <div class="table-wrap"><table class="stars"><thead><tr><th>Letter</th><th>Birth star (nakshatra)</th><th>Quarter</th><th>Moon sign (rashi)</th></tr></thead><tbody>
+        ${d.stars.map((x) => `<tr><td>${v(x.letter_view)}</td><td>${x.nakshatra_view ? `<span lang="${esc(x.nakshatra_view.lang)}">${esc(x.nakshatra_view.shown)}</span> <span class="en">(${esc(x.nakshatra)})</span>` : esc(x.nakshatra)}</td><td>${x.pada} of 4</td><td>${x.rashi_view ? `<span lang="${esc(x.rashi_view.lang)}">${esc(x.rashi_view.shown)}</span> <span class="en">(${esc(x.rashi)})</span>` : esc(x.rashi)}</td></tr>`).join("")}
+        </tbody></table></div>`);
+    }
+    if (d.number) {
+      const [total, sum, single] = d.number;
+      out.push(`<h3 class="mh">Namalogy number</h3><div class="numout"><div class="stat"><div class="k">Total</div><div class="v">${esc(total)}</div></div>
+        <div class="stat"><div class="k">Sum of digits</div><div class="v">${esc(sum)}</div></div><div class="stat"><div class="k">Single number</div><div class="v">${esc(single)}</div></div></div>`);
+    }
+    out.push("</div>");
+    $("#n-out").innerHTML = out.join("");
+  }
+  $("#form-number").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, name = $("#n-name").value.trim();
+    if (!name) { msg(form, "Type a name."); return; }
+    msg(form, ""); busy(form, true);
+    try { nameLast = await call("/naming/meaning-of", { name, script }); showMeaning(nameLast); store.set("nname", name); }
+    catch (err) { $("#n-out").innerHTML = ""; msg(form, esc(err.message)); }
+    finally { busy(form, false); }
+  });
+  $("#n-name").value = store.get("nname", "");
+})();
+</script>
+</body>
+</html>
